@@ -1,0 +1,5 @@
+[tools]
+"cargo:diesel_cli" = "latest"
+
+[env]
+_.file = ".env"
