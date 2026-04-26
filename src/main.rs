@@ -15,6 +15,7 @@ mod models;
 mod routes;
 mod schema;
 mod state;
+mod db;
 
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 

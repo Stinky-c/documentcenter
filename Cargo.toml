@@ -17,4 +17,8 @@ diesel-async = { version = "0.8", features = ["postgres", "bb8", "migrations"] }
 diesel_migrations = "2.3"
 figment = { version = "0.10.19", features = ["env", "toml"] }
 
-anyhow = "1.0.102"
+rand = { version = "0.10.1", features = ["thread_rng"] }
+time = "0.3.47"
+
+argon2 = "0.6.0-rc.8"
+sha2 = "0.11.0"

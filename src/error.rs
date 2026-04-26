@@ -16,3 +16,9 @@ pub enum AppError {
     #[error(transparent)]
     ConfigError(figment::Error),
 }
+
+/// For interacting with api route errors
+#[derive(thiserror::Error, Debug)]
+pub enum ApiError {
+
+}
