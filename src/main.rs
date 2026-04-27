@@ -1,23 +1,17 @@
 #![forbid(unsafe_code, clippy::unwrap_used)]
+use tracing::{debug, info};
 use crate::error::AppError;
 use crate::state::AppState;
 use axum::{Router, routing::get};
-use diesel_async::{
-    AsyncMigrationHarness, AsyncPgConnection,
-    pooled_connection::{AsyncDieselConnectionManager, bb8},
-};
-use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
+use migration::MigratorTrait;
+use sea_orm::{ConnectOptions, Database};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 mod config;
-mod error;
-mod models;
-mod routes;
-mod schema;
-mod state;
 mod db;
-
-pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
+mod error;
+mod routes;
+mod state;
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
@@ -32,27 +26,20 @@ async fn main() -> Result<(), AppError> {
     let app_config = config::load_config()?;
     println!("{:?}", app_config);
 
-    let db_config =
-        AsyncDieselConnectionManager::<AsyncPgConnection>::new(&app_config.database_url);
-    let pool = bb8::Pool::builder()
-        .build(db_config)
-        .await
-        .map_err(|e| AppError::PoolError(e.into()))?;
-    let mut harness = AsyncMigrationHarness::new(
-        pool.get_owned()
-            .await
-            .map_err(|e| AppError::PoolError(e.into()))?,
-    );
-    harness
-        .run_pending_migrations(MIGRATIONS)
-        .map_err(AppError::MigrationError)?;
+    let mut db_config = ConnectOptions::new(&app_config.database_url);
+    db_config.sqlx_logging(false);
 
-    tracing::debug!("listening on {}", &app_config.host);
+    let database = Database::connect(db_config).await?;
+
+    debug!("Applying migrations");
+    migration::Migrator::up(&database, None).await?;
+
+    info!("listening on {}", &app_config.host);
     let listener = tokio::net::TcpListener::bind(&app_config.host)
         .await
         .map_err(AppError::ServeError)?;
 
-    let app_state = AppState::new(pool, app_config);
+    let app_state = AppState::new(database, app_config);
     let app = Router::new()
         .route("/", get(|| async { "Hello, world!" }))
         .route("/health", get(|| async { "Healthy!" }))

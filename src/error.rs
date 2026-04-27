@@ -1,5 +1,3 @@
-use diesel_async::pooled_connection::bb8;
-use diesel_migrations::MigrationError;
 use std::error::Error;
 
 #[derive(thiserror::Error, Debug)]
@@ -11,7 +9,7 @@ pub enum AppError {
     MigrationError(Box<dyn Error + Send + Sync>),
 
     #[error(transparent)]
-    PoolError(Box<dyn Error + Send + Sync>),
+    PoolError(#[from] sea_orm::DbErr),
 
     #[error(transparent)]
     ConfigError(figment::Error),

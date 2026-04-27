@@ -1,5 +1,5 @@
 [tools]
-"cargo:diesel_cli" = "latest"
+"cargo:sea-orm-cli" = "2.0.0-rc.38"
 
 [env]
 _.file = ".env"

@@ -1,9 +1,7 @@
-use crate::db::DatabaseConnection;
 use crate::error::AppError;
 use crate::routes::AppRouter;
 use axum::Router;
 use axum::routing::get;
-use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl, insert_into};
 use rand::RngExt;
 use rand::rngs::ThreadRng;
 use sha2::Digest;
@@ -30,9 +28,7 @@ fn generate_random_string() -> String {
     out
 }
 
-async fn create_session(
-    DatabaseConnection(mut conn): DatabaseConnection,
-) -> Result<SessionWithToken, AppError> {
+async fn create_session() -> Result<SessionWithToken, AppError> {
     let now = time::UtcDateTime::now();
     let id = generate_random_string();
     let secret = generate_random_string();
@@ -46,14 +42,6 @@ async fn create_session(
         created_at: now,
         token,
     };
-
-    {
-        use crate::schema::sessions::dsl::*;
-        insert_into(sessions)
-            .values()
-            .execute(conn)
-            .await?;
-    }
 
     Ok(session)
 }

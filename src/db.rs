@@ -1,13 +1,8 @@
 use axum::extract::{FromRef, FromRequestParts};
 use axum::http::StatusCode;
 use axum::http::request::Parts;
-use diesel_async::AsyncPgConnection;
-use diesel_async::pooled_connection::bb8;
 
-pub(crate) type Pool = bb8::Pool<AsyncPgConnection>;
-
-pub(crate) struct DatabaseConnection(pub(crate) bb8::PooledConnection<'static, AsyncPgConnection>);
-
+/*
 impl<S> FromRequestParts<S> for DatabaseConnection
 where
     S: Send + Sync,
@@ -23,6 +18,7 @@ where
         Ok(Self(conn))
     }
 }
+*/
 
 /// Utility function for mapping any error into a `500 Internal Server Error`
 /// response.
